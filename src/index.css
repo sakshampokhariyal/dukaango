@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+/*
+ * Dukaango design tokens.
+ * Brand: deep forest green. Accent: warm marigold. Surfaces: warm neutrals.
+ */
+@theme {
+  /* Noto Sans Kannada / Devanagari supply glyphs Inter and Bricolage don't have. */
+  --font-sans: 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #d6eadd;
+  --color-brand-200: #aed4bd;
+  --color-brand-300: #7db795;
+  --color-brand-400: #4f966f;
+  --color-brand-500: #2f7a54;
+  --color-brand-600: #236343;
+  --color-brand-700: #1f4d3a;
+  --color-brand-800: #183c2e;
+  --color-brand-900: #112a20;
+
+  --color-accent-50: #fef8ea;
+  --color-accent-100: #fdedc6;
+  --color-accent-200: #fadb8d;
+  --color-accent-300: #f7c75a;
+  --color-accent-400: #f4b740;
+  --color-accent-500: #e39a1b;
+  --color-accent-600: #c07812;
+  --color-accent-700: #985a13;
+
+  --color-sand-50: #fdfbf7;
+  --color-sand-100: #f8f4ec;
+  --color-sand-200: #efe8da;
+  --color-sand-300: #e2d8c4;
+
+  --color-ink-900: #1b1f1c;
+  --color-ink-700: #3a423d;
+  --color-ink-500: #5f6a63;
+  --color-ink-400: #7d877f;
+
+  --radius-card: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(27 31 28 / 0.04), 0 4px 16px -6px rgb(27 31 28 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(27 31 28 / 0.05), 0 16px 32px -12px rgb(27 31 28 / 0.18);
+}
+
+@layer base {
+  /* No global smooth scrolling: it fights the router's scroll-to-top on navigation. */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-sand-50 font-sans text-ink-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /*
+   * Kannada and Devanagari have vowel signs above and below the letter, so the
+   * tight display line-heights and negative letter-spacing used for English
+   * would clip or crowd them. Uppercase/tracking classes have no effect on
+   * these scripts, which is fine.
+   */
+  :lang(kn) h1,
+  :lang(kn) h2,
+  :lang(kn) h3,
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3 {
+    line-height: 1.35 !important;
+    letter-spacing: 0 !important;
+  }
+
+  :lang(kn) body,
+  :lang(hi) body {
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  ::selection {
+    @apply bg-accent-200 text-ink-900;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-[var(--radius-card)] border border-sand-200 bg-white shadow-card;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-700;
+  }
+
+  .field-input {
+    @apply block w-full rounded-xl border border-sand-300 bg-white px-3.5 py-2.5 text-[15px] text-ink-900 placeholder:text-ink-400 transition-colors hover:border-ink-400/50 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  }
+
+  .field-input[aria-invalid='true'] {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-center gap-1.5 text-sm text-red-700;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-sm text-ink-500;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(17 42 32 / 0.45);
+  backdrop-filter: blur(2px);
+}
