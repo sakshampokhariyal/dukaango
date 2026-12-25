@@ -307,6 +307,8 @@ export const en = {
   'contact.noHours': 'Hours not listed yet.',
   'contact.statusNote': 'Status uses the vendor’s listed hours and their own “temporarily closed” switch.',
   'contact.location': 'Location',
+  'contact.openInMaps': 'Open in Maps',
+  'contact.demoPin': 'Demo pin: an illustrative spot near RVCE, not a real shop.',
   'contact.call': 'Call {phone}',
   'contact.ask': 'Ask a question on WhatsApp',
   'contact.chatWith': 'Chat with {phone}.',

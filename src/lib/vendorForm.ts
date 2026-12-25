@@ -233,6 +233,8 @@ export function formValuesToVendor(values: VendorFormValues, existing?: Vendor):
     shortDescription: values.shortDescription.trim(),
     description: values.description.trim(),
     location: values.location.trim(),
+    // The pin belongs to the saved area note; a changed note would leave it pointing at the wrong place.
+    coords: existing?.location === values.location.trim() ? existing.coords : undefined,
     hours: values.hours.map((r) => ({ days: [...r.days].sort((a, b) => a - b), open: r.open, close: r.close })),
     // Structured hours replace any legacy free-text hours once the vendor saves.
     openingHours: undefined,

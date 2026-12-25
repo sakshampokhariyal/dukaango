@@ -1,6 +1,6 @@
 import { isCategoryId } from '../data/categories'
 import { DEMO_VENDORS } from '../data/demoVendors'
-import type { OpeningSlot, Review, ServiceItem, Vendor } from '../types/vendor'
+import type { Coordinates, OpeningSlot, Review, ServiceItem, Vendor } from '../types/vendor'
 
 /**
  * Vendor repository — the single place vendor records are read and written.
@@ -25,8 +25,9 @@ const BACKUP_KEY = 'nearrvce:vendors:corrupt-backup'
 /**
  * v2 added weekly hours, reviews, verification and createdAt.
  * v3 added admin listing review (listingStatus) and new demo listings.
+ * v4 added map pins (coords) and moved the demo listings to within 1 km of RVCE.
  */
-const STORAGE_VERSION = 3
+const STORAGE_VERSION = 4
 
 interface StoredPayload {
   version: number
@@ -71,6 +72,10 @@ function isServiceItem(value: unknown): value is ServiceItem {
   )
 }
 
+function isCoordinates(value: unknown): value is Coordinates {
+  return isRecord(value) && Number.isFinite(value.lat) && Number.isFinite(value.lng)
+}
+
 function isOpeningSlot(value: unknown): value is OpeningSlot {
   return (
     isRecord(value) &&
@@ -108,6 +113,7 @@ export function isVendor(value: unknown): value is Vendor {
     typeof value.shortDescription === 'string' &&
     typeof value.description === 'string' &&
     typeof value.location === 'string' &&
+    (value.coords === undefined || isCoordinates(value.coords)) &&
     Array.isArray(value.services) &&
     value.services.every(isServiceItem) &&
     typeof value.isAvailable === 'boolean' &&
@@ -167,11 +173,53 @@ function migrate(vendors: Vendor[], fromVersion: number): Vendor[] {
     const added = DEMO_VENDORS.filter((v) => V3_DEMO_IDS.has(v.id) && !have.has(v.id))
     next = [...next, ...structuredClone(added)]
   }
+  if (fromVersion < 4) {
+    next = next.map((v) => {
+      const original = seed.get(v.id)
+      // A location someone has edited is theirs to keep.
+      if (!original || !v.isDemo || v.location !== PRE_V4_LOCATIONS[v.id]) return v
+      return {
+        ...v,
+        location: original.location,
+        coords: structuredClone(original.coords),
+        // The sample rejection used to ask for a landmark, which the listing now has.
+        description: v.description === PRE_V4_REJECTED.description ? original.description : v.description,
+        statusNote: v.statusNote === PRE_V4_REJECTED.statusNote ? original.statusNote : v.statusNote,
+      }
+    })
+  }
   return next
 }
 
 /** Demo listings added in storage version 3. */
 const V3_DEMO_IDS = new Set(['print-hub-copy-centre', 'iron-and-fold-express', 'sri-sai-ladies-tailor', 'green-leaf-meals', 'campus-cobbler-kiosk'])
+
+/** Seed locations before storage version 4, used to tell untouched listings from edited ones. */
+const PRE_V4_LOCATIONS: Record<string, string> = {
+  'annapoorna-home-tiffins': 'Pattanagere, about 10 minutes’ walk from the RVCE main gate',
+  'campus-bites-canteen': 'Mysuru Road service lane, opposite the campus bus stop',
+  'spice-route-north-indian': 'RV Vidyaniketan Post area, near the PG cluster',
+  'quickprint-xerox': 'Shop row near the RVCE main gate, Mysuru Road',
+  'pen-and-paper-co': 'Kengeri Satellite Town main road, short bus ride from campus',
+  'stitch-perfect-tailors': 'Pattanagere market lane',
+  'freshfold-laundry': 'RV Vidyaniketan Post area, behind the bus depot',
+  'press-point-ironing': 'Corner of the Pattanagere main road',
+  'sole-saver-cobbler': 'Footpath near the campus bus stop, Mysuru Road',
+  'fixit-mobile-laptop': 'Kengeri Satellite Town, near the metro station',
+  'circuit-corner': 'Shop row near the RVCE main gate, Mysuru Road',
+  'daily-needs-mart': 'Pattanagere main road, next to the PG cluster',
+  'pedal-point-cycles': 'RV Vidyaniketan Post area, near the bus depot',
+  'print-hub-copy-centre': 'Hostel road, next to the juice stall',
+  'iron-and-fold-express': 'Pattanagere main road, above the medical store',
+  'campus-cobbler-kiosk': 'Near the campus bus stop, under the tree',
+  'green-leaf-meals': 'Kengeri side, about 15 minutes from the main gate',
+  'sri-sai-ladies-tailor': 'RVCE area',
+}
+
+const PRE_V4_REJECTED = {
+  description: 'Alterations and stitching for students. Listing submitted without hours or a clear location.',
+  statusNote: 'Please add opening hours and a landmark so students can find the shop, then resubmit.',
+}
 
 function getStorage(): Storage | null {
   try {

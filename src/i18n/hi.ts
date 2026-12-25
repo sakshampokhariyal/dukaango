@@ -293,6 +293,8 @@ export const hi: Record<TranslationKey, string> = {
   'contact.noHours': 'अभी समय नहीं दिया गया।',
   'contact.statusNote': 'स्थिति दुकानदार के दिए समय और उनके “अस्थायी रूप से बंद” स्विच पर आधारित है।',
   'contact.location': 'जगह',
+  'contact.openInMaps': 'मैप्स में खोलें',
+  'contact.demoPin': 'डेमो पिन: RVCE के पास की सांकेतिक जगह, असली दुकान नहीं।',
   'contact.call': '{phone} पर कॉल करें',
   'contact.ask': 'व्हाट्सऐप पर सवाल पूछें',
   'contact.chatWith': '{phone} से चैट करें।',

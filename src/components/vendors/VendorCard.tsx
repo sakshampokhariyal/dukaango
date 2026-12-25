@@ -2,6 +2,7 @@ import { ArrowUpRight, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 import { getCategory } from '../../data/categories'
 import { useI18n } from '../../i18n/useI18n'
+import { getMapsUrl } from '../../lib/maps'
 import { formatPrice, formatUnit, getStartingPrice, getStartingPriceUnit } from '../../lib/vendorUtils'
 import type { Vendor } from '../../types/vendor'
 import { OpenStatusBadge, Rating, StudentFriendlyBadge, TrustBadge } from './VendorBadges'
@@ -18,6 +19,7 @@ export function VendorCard({ vendor, linkTo }: VendorCardProps) {
   const category = getCategory(vendor.category)
   const start = getStartingPrice(vendor)
   const unit = getStartingPriceUnit(vendor)
+  const mapsUrl = getMapsUrl(vendor)
   const href = linkTo === undefined ? `/student/vendors/${vendor.id}` : linkTo
 
   return (
@@ -55,10 +57,26 @@ export function VendorCard({ vendor, linkTo }: VendorCardProps) {
           {vendor.shortDescription || t('card.summaryPlaceholder')}
         </p>
 
-        <p className="mt-3 flex items-start gap-1.5 text-sm text-ink-500">
+        <div className="mt-3 flex items-start gap-1.5 text-sm text-ink-500">
           <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
-          <span className="line-clamp-1">{vendor.location || t('card.locationPlaceholder')}</span>
-        </p>
+          <div className="min-w-0">
+            <p className="line-clamp-1">{vendor.location || t('card.locationPlaceholder')}</p>
+            {mapsUrl && (
+              // Raised above the card-wide link so it can be clicked on its own.
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative z-10 inline-block py-1 font-semibold text-brand-700 underline-offset-2 hover:underline"
+              >
+                {t('contact.openInMaps')}
+                <span className="sr-only">
+                  : {vendor.name} ({t('common.newTab')})
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
 
         {/* Mini PriceBoard: the first two prices, so cards can be compared at a glance. */}
         {vendor.services.length > 0 && (

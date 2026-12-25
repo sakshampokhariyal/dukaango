@@ -30,6 +30,11 @@ export interface OpeningSlot {
   close: string
 }
 
+export interface Coordinates {
+  lat: number
+  lng: number
+}
+
 export interface Review {
   id: string
   author: string
@@ -78,6 +83,8 @@ export interface Vendor {
   image?: string
   /** Human-readable area or landmark description — never an exact address. */
   location: string
+  /** Map pin for the "Open in Maps" link. Illustrative for demo listings. */
+  coords?: Coordinates
   contactNumber?: string
   whatsappNumber?: string
   services: ServiceItem[]

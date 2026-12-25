@@ -294,6 +294,8 @@ export const kn: Record<TranslationKey, string> = {
   'contact.noHours': 'ಇನ್ನೂ ಸಮಯ ನೀಡಿಲ್ಲ.',
   'contact.statusNote': 'ಸ್ಥಿತಿಯು ಮಾರಾಟಗಾರರು ನೀಡಿದ ಸಮಯ ಮತ್ತು ಅವರ “ತಾತ್ಕಾಲಿಕವಾಗಿ ಮುಚ್ಚಿದೆ” ಸ್ವಿಚ್ ಅನ್ನು ಆಧರಿಸಿದೆ.',
   'contact.location': 'ಸ್ಥಳ',
+  'contact.openInMaps': 'ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ',
+  'contact.demoPin': 'ಡೆಮೊ ಪಿನ್: RVCE ಬಳಿಯ ಮಾದರಿ ಸ್ಥಳ, ನಿಜವಾದ ಅಂಗಡಿ ಅಲ್ಲ.',
   'contact.call': '{phone} ಗೆ ಕರೆ ಮಾಡಿ',
   'contact.ask': 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಪ್ರಶ್ನೆ ಕೇಳಿ',
   'contact.chatWith': '{phone} ಜೊತೆ ಚಾಟ್ ಮಾಡಿ.',

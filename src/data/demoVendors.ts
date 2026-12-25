@@ -8,7 +8,9 @@ import type { Vendor } from '../types/vendor'
  * before verified vendors are onboarded. Every record has `isDemo: true` and
  * no phone number (see demoContacts.ts).
  *
- * Locations are deliberately broad area/landmark descriptions, not addresses.
+ * Locations are area notes with illustrative map pins, all within about 1 km of
+ * RV College of Engineering (12.9237, 77.4987). No real shop is claimed to be at
+ * a pin, and some later listings reuse an earlier one.
  */
 export const DEMO_VENDORS: Vendor[] = [
   {
@@ -19,7 +21,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'South Indian home-style lunch and dinner, with monthly plans for hostellers.',
     description:
       'A family-run tiffin kitchen cooking rice, sambar, palya, chapati and curd every day. Meals are packed in steel carriers or eco-friendly boxes and can be picked up or delivered to nearby PGs. Monthly plans are flexible — pause during exams or holidays with a day’s notice.',
-    location: 'Pattanagere, about 10 minutes’ walk from the RVCE main gate',
+    location: 'Opp. RVCE Main Gate (Mysuru Rd)',
+    coords: { lat: 12.9242, lng: 77.4992 },
     services: [
       { id: 's1', name: 'Veg meal (rice, sambar, palya, curd)', price: 70, unit: 'per meal' },
       { id: 's2', name: 'Chapati meal', price: 75, unit: 'per meal' },
@@ -50,7 +53,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Quick breakfasts, dosas, chai and evening snacks between classes.',
     description:
       'A small darshini-style counter serving idli-vada, masala dosa, bisi bele bath and filter coffee from early morning. Popular for a fast bite before 8:30 classes and for evening chai after labs.',
-    location: 'Mysuru Road service lane, opposite the campus bus stop',
+    location: 'Beside RVCE Main Gate Bus Stop',
+    coords: { lat: 12.9238, lng: 77.4979 },
     services: [
       { id: 's1', name: 'Idli-vada plate', price: 40, unit: 'per plate' },
       { id: 's2', name: 'Masala dosa', price: 55, unit: 'per plate' },
@@ -80,7 +84,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Roti-sabzi thalis, rajma chawal and weekend specials for North Indian food cravings.',
     description:
       'Run by a couple from Lucknow, this kitchen offers hearty North Indian thalis with fresh rotis, dal, two sabzis and rice. Weekend specials include chole bhature and paneer dishes. Bulk orders available for club events.',
-    location: 'RV Vidyaniketan Post area, near the PG cluster',
+    location: 'Near RVCE Main Ground',
+    coords: { lat: 12.9231, lng: 77.5001 },
     services: [
       { id: 's1', name: 'Mini thali', price: 90, unit: 'per meal' },
       { id: 's2', name: 'Full thali', price: 130, unit: 'per meal' },
@@ -109,7 +114,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Printouts, spiral binding, lab record covers and exam stationery.',
     description:
       'The go-to stop before submissions: black-and-white and colour printing, scanning, spiral and soft binding, lab record books, graph sheets, drafters and calculators. Send files on WhatsApp and pick them up when ready.',
-    location: 'Shop row near the RVCE main gate, Mysuru Road',
+    location: 'RVCE Outer Road (Near RV University)',
+    coords: { lat: 12.9221, lng: 77.4998 },
     services: [
       { id: 's1', name: 'B&W print / photocopy', price: 2, unit: 'per page' },
       { id: 's2', name: 'Colour print', price: 10, unit: 'per page' },
@@ -141,7 +147,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Engineering drawing supplies, notebooks and art materials.',
     description:
       'A well-stocked stationery store for engineering drawing kits, A1/A2 sheets, mini-drafters, notebooks, and project materials such as foam board and chart paper. Also stocks scientific calculators approved for exams.',
-    location: 'Kengeri Satellite Town main road, short bus ride from campus',
+    location: 'Mysuru Rd Service Lane (East of Main Gate)',
+    coords: { lat: 12.9249, lng: 77.5008 },
     services: [
       { id: 's1', name: 'A4 notebook (200 pages)', price: 60, unit: 'per item' },
       { id: 's2', name: 'Drawing sheet (A1)', price: 12, unit: 'per sheet' },
@@ -169,7 +176,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Same-day alterations, hemming and fest outfit fittings.',
     description:
       'Experienced tailor offering trouser hemming, waist alterations, zip replacements and blouse stitching. Popular before cultural fests and placement interviews for quick blazer and formal-wear fittings.',
-    location: 'Pattanagere market lane',
+    location: 'Pattanagere Road (Near Metro Side)',
+    coords: { lat: 12.9258, lng: 77.5015 },
     services: [
       { id: 's1', name: 'Trouser hemming', price: 60, unit: 'per piece' },
       { id: 's2', name: 'Zip replacement', price: 80, unit: 'per piece' },
@@ -199,7 +207,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Wash-and-fold by the kilo with 24-hour turnaround and PG pickup.',
     description:
       'Machine wash, dry and fold priced by weight, with steam ironing and dry cleaning for formals. Free pickup and drop for orders above 5 kg within the neighbourhood. Clothes are tagged per customer so nothing gets mixed up.',
-    location: 'RV Vidyaniketan Post area, behind the bus depot',
+    location: 'Poornima Palace Convention Centre Road',
+    coords: { lat: 12.9248, lng: 77.5029 },
     services: [
       { id: 's1', name: 'Wash & fold', price: 55, unit: 'per kg' },
       { id: 's2', name: 'Wash & iron', price: 80, unit: 'per kg' },
@@ -229,7 +238,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Neighbourhood ironing stall for shirts, trousers and uniforms.',
     description:
       'A traditional charcoal-and-steam ironing stall. Drop clothes in the morning and collect them by evening. Handy for lab coats and interview shirts.',
-    location: 'Corner of the Pattanagere main road',
+    location: 'Global Village Back Gate Side',
+    coords: { lat: 12.9196, lng: 77.5002 },
     services: [
       { id: 's1', name: 'Shirt / trouser ironing', price: 10, unit: 'per piece' },
       { id: 's2', name: 'Saree ironing', price: 40, unit: 'per piece' },
@@ -251,7 +261,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Sole pasting, stitching, bag zip fixes and shoe polish while you wait.',
     description:
       'Roadside cobbler with decades of experience. Fixes torn soles, re-stitches sports shoes, replaces heels, repairs backpack zips and straps, and polishes formal shoes before interviews.',
-    location: 'Footpath near the campus bus stop, Mysuru Road',
+    location: 'Sattva Simplicity Road (Pattanagere)',
+    coords: { lat: 12.9224, lng: 77.5041 },
     services: [
       { id: 's1', name: 'Sole pasting', price: 50, unit: 'per pair' },
       { id: 's2', name: 'Shoe stitching', price: 70, unit: 'per pair' },
@@ -280,7 +291,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Screen replacements, battery swaps, laptop servicing and data recovery.',
     description:
       'Repairs for phones and laptops including screen and battery replacement, charging-port fixes, keyboard replacement, OS reinstall and thermal paste servicing. Gives a free diagnosis and a quote before starting any work.',
-    location: 'Kengeri Satellite Town, near the metro station',
+    location: 'Mailasandra Cross (West of RVCE)',
+    coords: { lat: 12.9218, lng: 77.4932 },
     services: [
       { id: 's1', name: 'Free diagnosis & quote', price: 0, unit: 'per device' },
       { id: 's2', name: 'Charging port repair', price: 350, unit: 'starting' },
@@ -310,7 +322,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Arduino boards, sensors, jumper wires and soldering help for projects.',
     description:
       'Electronics components counter for mini-projects and hackathons: microcontroller boards, sensors, breadboards, resistors, LEDs and batteries. Soldering help is available for small jobs, and project kits can be reserved in advance.',
-    location: 'Shop row near the RVCE main gate, Mysuru Road',
+    location: 'Near Pattanagere Metro Station',
+    coords: { lat: 12.9255, lng: 77.5048 },
     services: [
       { id: 's1', name: 'Jumper wires (pack of 40)', price: 80, unit: 'per pack' },
       { id: 's2', name: 'Breadboard', price: 90, unit: 'per item' },
@@ -340,7 +353,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Groceries, toiletries, snacks and late-night essentials.',
     description:
       'A neighbourhood provision store stocking instant food, fruit, milk, toiletries, detergents, and hostel room basics like buckets and extension boards. Stays open late during exam season.',
-    location: 'Pattanagere main road, next to the PG cluster',
+    location: "IB Officer's Layout Approach Rd",
+    coords: { lat: 12.9278, lng: 77.4938 },
     services: [
       { id: 's1', name: 'Milk (500 ml)', price: 28, unit: 'per packet' },
       { id: 's2', name: 'Instant noodles', price: 15, unit: 'per pack' },
@@ -368,7 +382,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Bicycle puncture repair, servicing, rentals and key duplication.',
     description:
       'Fixes punctures, replaces brake cables and chains, and offers weekly bicycle rentals for getting around the neighbourhood. Also cuts duplicate keys for hostel rooms and cupboards.',
-    location: 'RV Vidyaniketan Post area, near the bus depot',
+    location: 'Near Sports Yard (Mysuru Rd)',
+    coords: { lat: 12.9296, lng: 77.5042 },
     services: [
       { id: 's1', name: 'Puncture repair', price: 40, unit: 'per tyre' },
       { id: 's2', name: 'Duplicate key', price: 60, unit: 'per key' },
@@ -393,7 +408,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Photocopies, colour prints, binding and scanning near the hostel blocks.',
     description:
       'A two-machine copy centre that takes print jobs on WhatsApp and keeps them ready for pickup. Handles lab records, project reports and posters, with spiral and soft binding done on the spot.',
-    location: 'Hostel road, next to the juice stall',
+    location: 'Near RVCE Main Ground',
+    coords: { lat: 12.9231, lng: 77.5001 },
     services: [
       { id: 's1', name: 'B&W photocopy', price: 3, unit: 'per page' },
       { id: 's2', name: 'Colour print', price: 8, unit: 'per page' },
@@ -417,7 +433,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Same-day wash & fold and ironing with free pickup from nearby PGs.',
     description:
       'A small laundry run by two brothers. Drop clothes before 10 am for same-evening return. Pickup and drop are free for PGs within a 1 km radius.',
-    location: 'Pattanagere main road, above the medical store',
+    location: 'Sattva Simplicity Road (Pattanagere)',
+    coords: { lat: 12.9224, lng: 77.5041 },
     services: [
       { id: 's1', name: 'Wash & fold', price: 50, unit: 'per kg' },
       { id: 's2', name: 'Shirt / trouser ironing', price: 12, unit: 'per piece' },
@@ -440,7 +457,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Quick shoe, sandal and bag repairs at a roadside kiosk.',
     description:
       'A roadside kiosk that fixes soles, straps and bag zips while you wait. Most jobs take under 20 minutes.',
-    location: 'Near the campus bus stop, under the tree',
+    location: 'Beside RVCE Main Gate Bus Stop',
+    coords: { lat: 12.9238, lng: 77.4979 },
     services: [
       { id: 's1', name: 'Sole pasting', price: 40, unit: 'per pair' },
       { id: 's2', name: 'Bag zip repair', price: 70, unit: 'per item' },
@@ -463,7 +481,8 @@ export const DEMO_VENDORS: Vendor[] = [
     shortDescription: 'Home-cooked veg meals and monthly tiffin plans, delivered to PGs.',
     description:
       'A home kitchen that started taking tiffin orders this term. Rice meals at lunch, chapati meals at dinner, and a flexible monthly plan.',
-    location: 'Kengeri side, about 15 minutes from the main gate',
+    location: 'Mailasandra Cross (West of RVCE)',
+    coords: { lat: 12.9218, lng: 77.4932 },
     services: [
       { id: 's1', name: 'Veg meal', price: 65, unit: 'per meal' },
       { id: 's2', name: 'Lunch-only monthly plan', price: 1700, unit: 'per month' },
@@ -483,8 +502,9 @@ export const DEMO_VENDORS: Vendor[] = [
     name: 'Sri Sai Ladies Tailor',
     category: 'tailoring',
     shortDescription: 'Alterations, hemming and blouse stitching.',
-    description: 'Alterations and stitching for students. Listing submitted without hours or a clear location.',
-    location: 'RVCE area',
+    description: 'Alterations and stitching for students. Listing submitted without opening hours.',
+    location: 'Poornima Palace Convention Centre Road',
+    coords: { lat: 12.9248, lng: 77.5029 },
     services: [
       { id: 's1', name: 'Trouser hemming', price: 50, unit: 'per piece' },
       { id: 's2', name: 'Zip replacement', price: 70, unit: 'per piece' },
@@ -494,7 +514,7 @@ export const DEMO_VENDORS: Vendor[] = [
     isStudentFriendly: true,
     isDemo: true,
     listingStatus: 'rejected',
-    statusNote: 'Please add opening hours and a landmark so students can find the shop, then resubmit.',
+    statusNote: 'Please add opening hours so students know when to visit, then resubmit.',
     createdAt: '2026-12-06T09:00:00.000Z',
     tags: ['tailoring', 'alterations'],
   },

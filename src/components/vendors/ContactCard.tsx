@@ -2,6 +2,7 @@ import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useNow } from '../../hooks/useNow'
 import { useI18n } from '../../i18n/useI18n'
 import { dayLong, getOpenStatus, weeklySchedule } from '../../lib/hours'
+import { getMapsUrl } from '../../lib/maps'
 import { buildOrderUrl } from '../../lib/orders'
 import {
   buildEnquiryMessage,
@@ -22,6 +23,7 @@ export function ContactCard({ vendor }: { vendor: Vendor }) {
   const enquiryUrl = buildOrderUrl(buildEnquiryMessage(vendor), waNumber)
   const callNumber = normalizeIndianPhone(vendor.contactNumber)
   const today = now.getDay()
+  const mapsUrl = getMapsUrl(vendor)
 
   return (
     <div className="card p-5">
@@ -56,10 +58,26 @@ export function ContactCard({ vendor }: { vendor: Vendor }) {
 
       <div className="mt-5 flex gap-3 border-t border-sand-200 pt-5 text-[15px]">
         <MapPin className="size-5 shrink-0 text-brand-600" aria-hidden />
-        <span className="text-ink-700">
-          <span className="sr-only">{t('contact.location')}: </span>
-          {vendor.location}
-        </span>
+        <div className="min-w-0 text-ink-700">
+          <p>
+            <span className="sr-only">{t('contact.location')}: </span>
+            {vendor.location}
+          </p>
+          {mapsUrl && (
+            <>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
+              >
+                {t('contact.openInMaps')}
+                <span className="sr-only"> ({t('common.newTab')})</span>
+              </a>
+              {vendor.isDemo && <p className="text-xs text-ink-500">{t('contact.demoPin')}</p>}
+            </>
+          )}
+        </div>
       </div>
 
       <div className="mt-5 flex flex-col gap-2">

@@ -117,6 +117,9 @@ The prototype is laid out so Supabase can replace `localStorage` without touchin
 - **Ratings.** Only demo records have aggregate ratings, and they are labelled as samples. Reviews
   students add are stored in this browser only.
 - **Admin statistics** are counted from the data in this browser. They are not real usage figures.
+- **Locations.** Demo listings have an area note and an illustrative map pin (`coords`) within about 1 km
+  of RVCE, shown as an "Open in Maps" link. The pins don't mark real shops. Changing a listing's area
+  note removes its pin, since the form has no pin field yet.
 - **WhatsApp.** Links use `https://wa.me/<91XXXXXXXXXX>?text=<enquiry>`. Numbers are normalised and
   validated as Indian mobile numbers. If no valid number is available, the button is disabled.
 
