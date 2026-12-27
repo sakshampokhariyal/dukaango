@@ -25,11 +25,13 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { OpenStatusBadge, TrustBadge } from '../../components/vendors/VendorBadges'
 import { getCategory } from '../../data/categories'
 import { useNow } from '../../hooks/useNow'
+import { useOwnVendor } from '../../hooks/useOwnVendor'
 import { useVendors } from '../../hooks/useVendors'
 import type { TranslationKey } from '../../i18n/en'
 import { t as translate, type TranslateVars } from '../../i18n/store'
 import { useI18n } from '../../i18n/useI18n'
 import { dayLong, weeklySchedule } from '../../lib/hours'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { parsePrice } from '../../lib/vendorForm'
 import { createId, formatPrice } from '../../lib/vendorUtils'
 import { clearLocalEnquiries, getEnquiriesForVendor } from '../../repositories/enquiryRepository'
@@ -117,6 +119,7 @@ function ServicesEditor({ vendor, onSaved }: { vendor: Vendor; onSaved: (count: 
   const { saveVendor } = useVendors()
   const [rows, setRows] = useState<Row[]>(() => toRows(vendor))
   const [submitted, setSubmitted] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const errors = useMemo(() => {
     const result: Record<string, { name?: string; price?: string }> = {}
@@ -135,17 +138,20 @@ function ServicesEditor({ vendor, onSaved }: { vendor: Vendor; onSaved: (count: 
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)))
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setSubmitted(true)
-    if (Object.keys(errors).length > 0) return
+    if (saving || Object.keys(errors).length > 0) return
     const services = rows.map((r) => ({
       id: r.id,
       name: r.name.trim(),
       price: parsePrice(r.price) ?? 0,
       ...(r.unit.trim() ? { unit: r.unit.trim() } : {}),
     }))
-    saveVendor({ ...vendor, services, priceFrom: undefined, pricesUpdatedAt: new Date().toISOString() })
+    setSaving(true)
+    const saved = await saveVendor({ ...vendor, services, priceFrom: undefined, pricesUpdatedAt: new Date().toISOString() })
+    setSaving(false)
+    if (!saved) return
     setSubmitted(false)
     onSaved(services.length)
   }
@@ -246,7 +252,7 @@ function ServicesEditor({ vendor, onSaved }: { vendor: Vendor; onSaved: (count: 
               {t('vdash.svc.discard')}
             </button>
           )}
-          <button type="submit" disabled={!dirty} className={buttonClasses('accent', 'md')}>
+          <button type="submit" disabled={!dirty || saving} className={buttonClasses('accent', 'md')}>
             <Save className="size-4" aria-hidden />
             {t('vdash.svc.save')}
           </button>
@@ -328,6 +334,20 @@ function EnquiriesPanel({ vendor }: { vendor: Vendor }) {
   )
 }
 
+/** Live mode: Quick Orders reach the vendor on WhatsApp; the recorded copies are for the student and admins. */
+function OrdersNote() {
+  const { t } = useI18n()
+  return (
+    <section aria-labelledby="orders-title" className="card p-5 sm:p-6">
+      <h2 id="orders-title" className="flex items-center gap-2 text-xl font-bold">
+        <Inbox className="size-5 text-accent-600" aria-hidden />
+        {t('vdash.enq.title')}
+      </h2>
+      <p className="mt-1 text-[15px] text-ink-500">{t('live.vendorOrders')}</p>
+    </section>
+  )
+}
+
 function HoursCard({ vendor }: { vendor: Vendor }) {
   const { t } = useI18n()
   const schedule = vendor.hours?.length ? weeklySchedule(vendor.hours) : []
@@ -371,10 +391,10 @@ function HoursCard({ vendor }: { vendor: Vendor }) {
 export function VendorHomePage() {
   const { t } = useI18n()
   const session = useSession('vendor')
-  const { getVendor, saveVendor } = useVendors()
+  const { saveVendor } = useVendors()
   const location = useLocation()
   const navigate = useNavigate()
-  const vendor = session?.vendorId ? getVendor(session.vendorId) : undefined
+  const vendor = useOwnVendor()
   const [message, setMessage] = useState<FlashMessage | null>(
     () => (location.state as DashboardFlash | null)?.flash ?? null,
   )
@@ -473,7 +493,7 @@ export function VendorHomePage() {
             vendor={vendor}
             onSaved={(count) => setMessage({ key: 'vdash.svc.saved', vars: { count } })}
           />
-          <EnquiriesPanel vendor={vendor} />
+          {isSupabaseConfigured ? <OrdersNote /> : <EnquiriesPanel vendor={vendor} />}
         </div>
         <aside className="flex flex-col gap-6" aria-label={t('vdash.aside')}>
           <section aria-labelledby="avail-title" className="card p-5 sm:p-6">
@@ -488,9 +508,9 @@ export function VendorHomePage() {
                   type="checkbox"
                   className="peer sr-only"
                   checked={vendor.isAvailable}
-                  onChange={() => {
-                    saveVendor({ ...vendor, isAvailable: !vendor.isAvailable })
-                    setMessage({ key: vendor.isAvailable ? 'dash.msg.paused' : 'dash.msg.reopened', vars: { name: vendor.name } })
+                  onChange={async () => {
+                    if (await saveVendor({ ...vendor, isAvailable: !vendor.isAvailable }))
+                      setMessage({ key: vendor.isAvailable ? 'dash.msg.paused' : 'dash.msg.reopened', vars: { name: vendor.name } })
                   }}
                 />
                 <span className="h-6 w-11 rounded-full bg-sand-300 transition-colors peer-checked:bg-brand-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500" />
@@ -510,7 +530,7 @@ export function VendorHomePage() {
             <span className="text-lg font-bold">{t('dash.speak.title')}</span>
             <span className="text-sm text-ink-700">{t('vdash.speak.body')}</span>
           </Link>
-          <DemoNotice>{t('vdash.demo')}</DemoNotice>
+          {!isSupabaseConfigured && <DemoNotice>{t('vdash.demo')}</DemoNotice>}
         </aside>
       </div>
     </div>

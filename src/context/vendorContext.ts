@@ -4,12 +4,21 @@ import type { Vendor } from '../types/vendor'
 
 export interface VendorContextValue {
   vendors: Vendor[]
+  /** State of the demo data in this browser. Always `ok` with Supabase. */
   status: StorageStatus
   /** False when localStorage is blocked or full; edits then only last for this tab. */
   canPersist: boolean
+  /** True while the first load from Supabase is running. */
+  loading: boolean
+  /** The last request to Supabase that failed, until dismissed or retried. */
+  problem: 'load' | 'save' | null
+  dismissProblem: () => void
+  reload: () => void
   getVendor: (id: string) => Vendor | undefined
-  saveVendor: (vendor: Vendor) => void
-  deleteVendor: (id: string) => void
+  /** Resolves to false when the change could not be saved; `problem` is then set. */
+  saveVendor: (vendor: Vendor) => Promise<boolean>
+  deleteVendor: (id: string) => Promise<boolean>
+  /** Demo mode only. */
   resetDemoData: () => void
 }
 

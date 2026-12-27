@@ -1,6 +1,8 @@
 import { en, type TranslationKey } from './en'
 import { hi } from './hi'
 import { kn } from './kn'
+import { isSupabaseConfigured } from '../lib/supabase'
+import { LIVE_TEXTS } from './portal/live'
 
 /**
  * Central i18n store for Dukaango (English, Kannada, Hindi).
@@ -31,7 +33,9 @@ export const LANGUAGES: LanguageInfo[] = [
 
 export const LANG_STORAGE_KEY = 'nearrvce:lang'
 
-const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = { en, kn, hi }
+const DICTIONARIES: Record<Lang, Record<TranslationKey, string>> = isSupabaseConfigured
+  ? { en: { ...en, ...LIVE_TEXTS.en }, kn: { ...kn, ...LIVE_TEXTS.kn }, hi: { ...hi, ...LIVE_TEXTS.hi } }
+  : { en, kn, hi }
 
 export function isLang(value: unknown): value is Lang {
   return value === 'en' || value === 'kn' || value === 'hi'

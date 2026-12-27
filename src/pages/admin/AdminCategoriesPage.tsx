@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { CATEGORIES } from '../../data/categories'
 import { useHiddenCategories } from '../../hooks/usePublicVendors'
 import { useVendors } from '../../hooks/useVendors'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { useI18n } from '../../i18n/useI18n'
 import { formatPrice } from '../../lib/vendorUtils'
 import { logActivity } from '../../repositories/activityRepository'
@@ -49,6 +50,8 @@ export function AdminCategoriesPage() {
                   <td className="px-5 py-3">
                     <button
                       type="button"
+                      // Hiding is a per-browser demo setting; it would not reach students on the live site.
+                      disabled={isSupabaseConfigured}
                       aria-pressed={!isHidden}
                       onClick={() => {
                         setCategoryHidden(c.id, !isHidden)

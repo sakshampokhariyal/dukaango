@@ -41,7 +41,7 @@ immediately, even in another tab.
 Only **published** (approved) listings are visible to students. Listing states: `pending` (vendor submitted),
 `approved` (live), `rejected` (vendor must fix), `draft` (unpublished by the admin team). Each listing records
 `createdBy` (`seed`, `vendor` or `admin`), and `ownerId` (the vendor account) is left empty for admin-added shops
-so a vendor can claim them once Supabase Auth exists.
+so it can be linked to a vendor account later.
 
 New listings and fixed rejected listings go back to
 *Pending*. Each portal keeps its own demo session, so one browser can have all three open side by side.
@@ -77,12 +77,12 @@ silently falls back to English. The Kannada and Hindi text should be reviewed by
 src/
   types/                   vendor.ts (Vendor, ServiceItem, OrderEnquiry, Review), user.ts (Role, AppUser, Session), activity.ts
   data/                    Demo data only: demoVendors, demoUsers, sampleEnquiries, sampleActivity, categories
-  repositories/            All data access (localStorage today, Supabase later)
+  repositories/            Data access: localStorage for demo mode, supabase/ for live mode
     vendorRepository.ts    Vendors + their services: load/seed/save, validation, migration
     enquiryRepository.ts   Quick Order enquiries (per vendor)
     activityRepository.ts  Admin activity log
     settingsRepository.ts  Hidden categories
-  auth/                    Demo sessions per portal (session.ts) and the RequireRole route guard
+  auth/                    Sessions (demo in session.ts, Supabase in liveAuth.ts) and the RequireRole route guard
   context/ hooks/          VendorProvider (shared vendor state for all portals), useVendors, usePublicVendors
   lib/                     Pure logic: compare.ts (student price comparison), filters, orders, hours, trust, speechParser, ...
   i18n/                    Dictionaries and the language store
@@ -92,17 +92,46 @@ src/
   pages/                   Landing, sign-in, student pages, vendor/, admin/
 ```
 
-## Moving to Supabase
+## Supabase
 
-The prototype is laid out so Supabase can replace `localStorage` without touching the pages:
+The app has two modes, chosen by environment variables:
 
-- Replace the functions in `src/repositories/*` with Supabase queries. Suggested tables: `vendors`,
-  `services` (`vendor_id` FK), `enquiries` (`vendor_id`, `student_id`), `reviews` (`vendor_id`),
-  `profiles` (`id` = auth user, `role`, `vendor_id`), `categories` (`is_visible`), `activity_log`.
-- Replace `src/auth/session.ts` with Supabase Auth.
-- **Enforce permissions with Row Level Security**, not the frontend: students read only approved
-  listings, a vendor writes only rows where `vendor_id` is their own, only admins change
-  `listing_status` or verification. The route guards here are a prototype convenience, not security.
+| | Demo mode | Live mode |
+| --- | --- | --- |
+| When | Either variable is missing or still a placeholder | Both variables are set |
+| Data | This browser's `localStorage`, seeded with fictional shops | Supabase `shops`, `listings`, `quick_orders` |
+| Sign-in | Pick a demo account, no password | E-mail and password; role comes from `profiles` |
+
+### Setup
+
+1. In Supabase, open **SQL Editor** and run `supabase/schema.sql`. To start with the fictional demo shops
+   and their RVCE locations, run `supabase/seed_demo.sql` as well.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` (see `.env.example`), and in
+   Vercel under **Settings → Environment Variables**. Redeploy afterwards: Vite reads them at build time.
+3. Under **Authentication → URL Configuration**, set the Site URL to the deployed address and add
+   `http://localhost:5173/**` to the redirect URLs, so confirmation e-mails link to the right place.
+4. Create the admin under **Authentication → Users**, then run the `update public.profiles` statement at the
+   end of `schema.sql`. There is no admin sign-up.
+
+Never put a secret (`sb_secret_…`) or service-role key in this project. Everything in a `VITE_` variable is
+visible to anyone who opens the site, and a secret key bypasses all the rules below.
+
+### Who can do what
+
+Enforced in the database by Row Level Security, column grants and a trigger, not by the frontend:
+
+- **Everyone** reads live shops and their listings.
+- **Students** record Quick Orders and read their own.
+- **Vendors** add and edit their own shop and its listings. New shops are always `pending`; a vendor can't
+  publish or verify a shop, or change its owner.
+- **Admins** read and change every shop, including shops with no owner, and read all profiles and orders.
+- Sign-up can only create student or vendor accounts, and nobody can change their own role.
+
+### Not in the database yet
+
+Reviews (writing one is switched off in live mode), hidden categories, and a shared activity log (the admin
+feed shows only what was done in that browser). Vendors don't see recorded Quick Orders in their dashboard;
+orders reach them on WhatsApp.
 
 ## Key behaviours
 
@@ -137,5 +166,5 @@ Listings you create in the dashboard use the phone or WhatsApp number entered in
 
 ## Future work (not in this MVP)
 
-Real authentication and a shared database (Supabase, see above), review moderation, real in-person
+Shared reviews with moderation, a shared activity log, real in-person
 verification, map/GPS discovery, notifications. Online payments are intentionally out of scope.

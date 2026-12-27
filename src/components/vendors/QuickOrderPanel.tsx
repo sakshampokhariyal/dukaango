@@ -9,7 +9,7 @@ import {
   isStartingPrice,
   type CartLine,
 } from '../../lib/orders'
-import { logEnquiry } from '../../repositories/enquiryRepository'
+import { recordQuickOrder } from '../../repositories/enquiryRepository'
 import { formatPrice } from '../../lib/vendorUtils'
 import { formatPhoneForDisplay, getWhatsAppNumber } from '../../lib/whatsapp'
 import type { Vendor } from '../../types/vendor'
@@ -26,13 +26,14 @@ interface QuickOrderPanelProps {
 
 /**
  * Solution 2B — WhatsApp Quick Order. Builds an order summary and a pre-filled
- * WhatsApp message in the selected language. No payment and no backend: the
- * order is only placed once the vendor confirms on WhatsApp.
+ * WhatsApp message in the selected language. No payment: the hand-off is recorded,
+ * but the order is only placed once the vendor confirms on WhatsApp.
  */
 export function QuickOrderPanel({ vendor, lines, onQuantityChange, onClear, preview = false }: QuickOrderPanelProps) {
   const { t } = useI18n()
   const [note, setNote] = useState('')
   const [sentAt, setSentAt] = useState<string | null>(null)
+  const [recordFailed, setRecordFailed] = useState(false)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const previewRef = useRef<HTMLDetailsElement>(null)
 
@@ -63,6 +64,7 @@ export function QuickOrderPanel({ vendor, lines, onQuantityChange, onClear, prev
           <div>
             <h3 className="font-sans text-base font-bold">{t('qo.sentTitle')}</h3>
             <p className="mt-1 text-sm leading-relaxed text-ink-500">{t('qo.sentBody', { name: vendor.name })}</p>
+            {recordFailed && <p className="mt-2 text-sm leading-relaxed text-red-800">{t('live.orderNotSaved')}</p>}
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -176,7 +178,9 @@ export function QuickOrderPanel({ vendor, lines, onQuantityChange, onClear, prev
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              logEnquiry(vendor, lines, note)
+              // The link opens a new tab, so this page stays to finish the request.
+              setRecordFailed(false)
+              void recordQuickOrder(vendor, lines, note).then((ok) => setRecordFailed(!ok))
               setSentAt(new Date().toISOString())
             }}
             className={buttonClasses('whatsapp', 'lg', 'mt-4 w-full')}

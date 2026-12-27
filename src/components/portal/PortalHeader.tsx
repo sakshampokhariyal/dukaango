@@ -2,6 +2,7 @@ import { ChevronDown, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { signOut, useSession } from '../../auth/session'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { useI18n } from '../../i18n/useI18n'
 import type { Role } from '../../types/user'
 import { LanguageSelect, LanguageSwitcher } from '../layout/LanguageSwitcher'
@@ -38,14 +39,16 @@ function AccountMenu({ role }: { role: Role }) {
         <span className={`grid size-8 place-items-center rounded-full text-sm font-bold ring-1 ring-inset ${theme.tile}`}>
           {session.name.trim().charAt(0).toUpperCase() || '?'}
         </span>
-        <span className="hidden max-w-36 truncate lg:block">{session.name}</span>
+        <span className="hidden max-w-36 truncate xl:block">{session.name}</span>
         <ChevronDown className="size-4 opacity-70 transition-transform group-open:rotate-180" aria-hidden />
         <span className="sr-only">{t('acct.menu')}</span>
       </summary>
       <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-sand-200 bg-white p-2 text-ink-900 shadow-lift">
         <p className="px-3 pt-2 text-xs font-semibold tracking-wide text-ink-400 uppercase">{t('acct.signedInAs')}</p>
         <p className="truncate px-3 pb-2 font-semibold">{session.name}</p>
-        <p className="mx-3 mb-2 rounded-lg bg-sand-100 px-2.5 py-1.5 text-xs text-ink-500">{t('acct.demoNote')}</p>
+        {!isSupabaseConfigured && (
+          <p className="mx-3 mb-2 rounded-lg bg-sand-100 px-2.5 py-1.5 text-xs text-ink-500">{t('acct.demoNote')}</p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -98,8 +101,9 @@ export function PortalHeader({ role, minimal = false }: PortalHeaderProps) {
           <Logo inverted={dark} />
           {role && (
             <>
-              <span aria-hidden className={`hidden h-6 w-px sm:block ${dark ? 'bg-white/20' : 'bg-sand-300'}`} />
-              <PortalChip role={role} inHeader className="hidden sm:inline-flex" />
+              {/* The full navigation needs this space from lg up; portal pages repeat the chip in their heading. */}
+              <span aria-hidden className={`hidden h-6 w-px sm:block ${minimal ? '' : 'lg:hidden'} ${dark ? 'bg-white/20' : 'bg-sand-300'}`} />
+              <PortalChip role={role} inHeader className={`max-sm:hidden ${minimal ? '' : 'lg:hidden'}`} />
             </>
           )}
         </div>

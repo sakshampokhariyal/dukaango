@@ -1,5 +1,5 @@
 import { ArrowRight, BadgeCheck, CircleCheck, Clock, FilePen, Hourglass, Inbox, Plus, Store, XCircle } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ADMIN_BUTTON } from '../../components/portal/portalTheme'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -8,9 +8,10 @@ import { buttonClasses } from '../../components/ui/buttonStyles'
 import { getCategory } from '../../data/categories'
 import { useNow } from '../../hooks/useNow'
 import { useVendors } from '../../hooks/useVendors'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { useI18n } from '../../i18n/useI18n'
 import { isOpenNow } from '../../lib/hours'
-import { countLocalEnquiries } from '../../repositories/enquiryRepository'
+import { countEnquiries } from '../../repositories/enquiryRepository'
 import type { Vendor } from '../../types/vendor'
 import { ActivityList, AdminHeading, ListingActions, RejectDialog } from './adminShared'
 import { statusOf, useActivity } from './adminData'
@@ -26,8 +27,18 @@ export function AdminOverviewPage() {
 
   const pending = vendors.filter((v) => statusOf(v) === 'pending')
   const live = vendors.filter((v) => statusOf(v) === 'approved')
-  // Recomputed on each render from this browser's log; cheap enough for a prototype.
-  const enquiries = useMemo(() => countLocalEnquiries(), [activity]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Null while counting, or if the count could not be loaded.
+  const [enquiries, setEnquiries] = useState<number | null>(null)
+  useEffect(() => {
+    let active = true
+    countEnquiries().then(
+      (n) => active && setEnquiries(n),
+      (error) => console.error('Could not count Quick Orders', error),
+    )
+    return () => {
+      active = false
+    }
+  }, [activity])
 
   const stats = [
     { label: t('admin.stat.total'), value: vendors.length, icon: Store },
@@ -37,7 +48,7 @@ export function AdminOverviewPage() {
     { label: t('ashop.stat.drafts'), value: vendors.filter((v) => statusOf(v) === 'draft').length, icon: FilePen },
     { label: t('admin.stat.openNow'), value: live.filter((v) => isOpenNow(v, now)).length, icon: Clock },
     { label: t('admin.stat.verified'), value: vendors.filter((v) => v.verification).length, icon: BadgeCheck },
-    { label: t('admin.stat.enquiries'), value: enquiries, icon: Inbox },
+    { label: t('admin.stat.enquiries'), value: enquiries ?? '–', icon: Inbox },
   ]
 
   return (
@@ -52,7 +63,7 @@ export function AdminOverviewPage() {
           </Link>
         }
       />
-      <DemoNotice className="mt-6">{t('admin.demo')}</DemoNotice>
+      {!isSupabaseConfigured && <DemoNotice className="mt-6">{t('admin.demo')}</DemoNotice>}
 
       <section aria-label={t('admin.stats')} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {stats.map((s) => (

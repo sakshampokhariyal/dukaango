@@ -8,6 +8,7 @@ import { OpenStatusBadge, TrustBadge } from '../../components/vendors/VendorBadg
 import { getCategory } from '../../data/categories'
 import { useVendors } from '../../hooks/useVendors'
 import { useI18n } from '../../i18n/useI18n'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { matchesQuery } from '../../lib/filters'
 import type { ListingStatus, Vendor } from '../../types/vendor'
 import { ADMIN_BUTTON } from '../../components/portal/portalTheme'
@@ -56,10 +57,12 @@ export function AdminListingsPage() {
         body={t('admin.listings.body')}
         action={
           <div className="flex flex-wrap items-center gap-2 self-start">
-            <button type="button" onClick={() => setConfirmReset(true)} className={buttonClasses('ghost', 'sm')}>
-              <RotateCcw className="size-4" aria-hidden />
-              {t('dash.reset')}
-            </button>
+            {!isSupabaseConfigured && (
+              <button type="button" onClick={() => setConfirmReset(true)} className={buttonClasses('ghost', 'sm')}>
+                <RotateCcw className="size-4" aria-hidden />
+                {t('dash.reset')}
+              </button>
+            )}
             <Link to="/admin/shops/new" className={`${ADMIN_BUTTON} h-11 px-5 text-[15px]`}>
               <Plus className="size-4" aria-hidden />
               {t('ashop.add')}

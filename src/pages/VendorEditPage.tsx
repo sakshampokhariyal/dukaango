@@ -1,6 +1,6 @@
 import { ArrowLeft, CircleCheck, Eye, ImagePlus, Mic, Save, SearchX, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Navigate, Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Badge } from '../components/ui/Badge'
 import { PortalChip } from '../components/portal/PortalHeader'
 import { buttonClasses } from '../components/ui/buttonStyles'
@@ -16,6 +16,7 @@ import { TrustPanel } from '../components/vendors/TrustPanel'
 import { VendorCard } from '../components/vendors/VendorCard'
 import { VendorProfile } from '../components/vendors/VendorProfile'
 import { CATEGORIES, getCategory } from '../data/categories'
+import { useOwnVendor } from '../hooks/useOwnVendor'
 import { useVendors } from '../hooks/useVendors'
 import {
   LIMITS,
@@ -34,6 +35,7 @@ import type { DashboardFlash } from './vendor/VendorHomePage'
 import { attachVendor, useSession } from '../auth/session'
 import type { TranslationKey } from '../i18n/en'
 import { useI18n } from '../i18n/useI18n'
+import { isSupabaseConfigured } from '../lib/supabase'
 
 /**
  * Vendor portal: the signed-in vendor's own listing (profile, services, hours,
@@ -41,11 +43,12 @@ import { useI18n } from '../i18n/useI18n'
  * their own listing here; there is no listing id in the URL.
  */
 export function VendorEditPage({ mode }: { mode: 'edit' | 'new' }) {
-  const session = useSession('vendor')
-  const { getVendor } = useVendors()
+  const own = useOwnVendor()
   const { t } = useI18n()
-  const id = mode === 'edit' ? session?.vendorId : undefined
-  const existing = id ? getVendor(id) : undefined
+  const existing = mode === 'edit' ? own : undefined
+  // A live vendor account runs one shop. Checked on arrival only, so saving a new one doesn't redirect here.
+  const [hadShop] = useState(isSupabaseConfigured && mode === 'new' && own !== undefined)
+  if (hadShop) return <Navigate to="/vendor/profile" replace />
 
   if (mode === 'edit' && !existing) {
     return (
@@ -178,6 +181,9 @@ function VendorEditor({ existing, portal }: { existing?: Vendor; portal: 'vendor
   const formRef = useRef<HTMLFormElement>(null)
   const previewRef = useRef<HTMLDialogElement>(null)
   const savingRef = useRef(false)
+  const [saving, setSaving] = useState(false)
+  // Kept across attempts, so retrying after a failed save can't create a second shop.
+  const newIdRef = useRef<string | null>(null)
 
   const isDirty = JSON.stringify(values) !== JSON.stringify(initialValues)
   // Re-validate on language change so error messages appear in the selected language.
@@ -260,8 +266,9 @@ function VendorEditor({ existing, portal }: { existing?: Vendor; portal: 'vendor
     setVoiceOpen(false)
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (saving) return
     setSubmitted(true)
     if (!validation.isValid) {
       // Wait for error attributes to render, then move focus to the first problem.
@@ -271,14 +278,24 @@ function VendorEditor({ existing, portal }: { existing?: Vendor; portal: 'vendor
       return
     }
     const form = formValuesToVendor(values, existing)
-    savingRef.current = true
+    if (isNew) form.id = newIdRef.current ??= form.id
+    const save = async (vendor: Vendor) => {
+      setSaving(true)
+      const saved = await saveVendor(vendor)
+      setSaving(false)
+      // Lets the navigation that follows past the unsaved-changes guard.
+      savingRef.current = saved
+      // The error message is at the top of the page.
+      if (!saved) window.scrollTo({ top: 0, behavior: 'smooth' })
+      return saved
+    }
 
     if (isAdmin) {
       // Admin-added shops have no owner yet; a vendor account can claim them later.
       const vendor: Vendor = isNew
         ? { ...form, createdBy: 'admin', listingStatus: publishNow ? 'approved' : 'draft', isDemo: false }
         : form
-      saveVendor(vendor)
+      if (!(await save(vendor))) return
       const state: DashboardFlash = {
         flash: {
           key: !isNew ? 'dash.msg.saved' : publishNow ? 'ashop.msg.published' : 'ashop.msg.draft',
@@ -293,7 +310,7 @@ function VendorEditor({ existing, portal }: { existing?: Vendor; portal: 'vendor
     const resubmit = !existing || existing.listingStatus === 'rejected'
     const reviewed: Vendor = resubmit ? { ...form, listingStatus: 'pending', statusNote: undefined } : form
     const vendor: Vendor = isNew ? { ...reviewed, createdBy: 'vendor', ownerId: session?.userId } : reviewed
-    saveVendor(vendor)
+    if (!(await save(vendor))) return
     if (isNew) attachVendor(vendor.id, vendor.name)
     const state: DashboardFlash = {
       flash: {
@@ -686,7 +703,7 @@ function VendorEditor({ existing, portal }: { existing?: Vendor; portal: 'vendor
               <span className="max-[359px]:sr-only sm:hidden">{t('common.preview')}</span>
               <span className="hidden sm:inline">{t('edit.previewListing')}</span>
             </button>
-            <button type="submit" className={buttonClasses('primary', 'md', 'flex-1 px-4 sm:flex-none sm:px-5')}>
+            <button type="submit" disabled={saving} className={buttonClasses('primary', 'md', 'flex-1 px-4 sm:flex-none sm:px-5')}>
               <Save className="size-4" aria-hidden />
               <span className="sm:hidden">{isAdmin && isNew && !publishNow ? t('ashop.saveDraft') : isNew ? t('edit.publish') : t('edit.save')}</span>
               <span className="hidden sm:inline">

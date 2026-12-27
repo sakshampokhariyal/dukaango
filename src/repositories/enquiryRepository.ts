@@ -1,15 +1,17 @@
 import { SAMPLE_ENQUIRIES } from '../data/sampleEnquiries'
 import { cartTotal, type CartLine } from '../lib/orders'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { createId } from '../lib/vendorUtils'
 import type { OrderEnquiry, Vendor } from '../types/vendor'
 import { logActivity } from './activityRepository'
 import { readJSON, removeKey, writeJSON } from './localStore'
+import { countQuickOrders, insertQuickOrder } from './supabase/quickOrders'
 
 /**
  * Quick Order enquiries. Opening WhatsApp does not prove a message was sent,
- * so these are "enquiries started from this browser", never confirmed orders.
- * Supabase later: an `enquiries` table with vendor_id and student_id columns;
- * RLS lets a vendor read only rows for their own vendor_id.
+ * so these are orders started, never confirmed orders. With Supabase they are rows
+ * in `quick_orders`, readable by the student and admins; otherwise they stay in
+ * this browser.
  */
 const ORDERS_KEY = 'nearrvce:enquiries'
 
@@ -31,7 +33,8 @@ export function loadLocalEnquiries(): OrderEnquiry[] {
   return Array.isArray(parsed) ? parsed.filter(isEnquiry) : []
 }
 
-export function logEnquiry(vendor: Vendor, lines: CartLine[], note?: string): OrderEnquiry {
+/** Records a Quick Order hand-off. Resolves to false if it could not be stored; WhatsApp opens regardless. */
+export async function recordQuickOrder(vendor: Vendor, lines: CartLine[], note?: string): Promise<boolean> {
   const enquiry: OrderEnquiry = {
     id: createId('order'),
     vendorId: vendor.id,
@@ -47,10 +50,18 @@ export function logEnquiry(vendor: Vendor, lines: CartLine[], note?: string): Or
     createdAt: new Date().toISOString(),
     isSample: false,
   }
-  // Storage failure is fine: the WhatsApp hand-off still works.
-  writeJSON(ORDERS_KEY, [enquiry, ...loadLocalEnquiries()].slice(0, 50))
+  if (isSupabaseConfigured) {
+    try {
+      await insertQuickOrder(enquiry)
+      return true
+    } catch (error) {
+      console.error('Could not record the Quick Order', error)
+      return false
+    }
+  }
+  const stored = writeJSON(ORDERS_KEY, [enquiry, ...loadLocalEnquiries()].slice(0, 50))
   logActivity({ type: 'enquiry-sent', actor: 'student', vendorId: vendor.id, subject: vendor.name })
-  return enquiry
+  return stored
 }
 
 /** Removes the enquiries logged in this browser for one vendor (samples stay). */
@@ -67,9 +78,9 @@ export function getEnquiriesForVendor(vendorId: string): OrderEnquiry[] {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
-/** Count of enquiries started from this browser (admin statistics). */
-export function countLocalEnquiries(): number {
-  return loadLocalEnquiries().length
+/** Quick Orders started, for the admin statistics. */
+export async function countEnquiries(): Promise<number> {
+  return isSupabaseConfigured ? countQuickOrders() : loadLocalEnquiries().length
 }
 
 export { ORDERS_KEY }

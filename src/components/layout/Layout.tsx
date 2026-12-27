@@ -4,6 +4,7 @@ import { RequireRole } from '../../auth/RequireRole'
 import { allTranslations } from '../../i18n/store'
 import { useI18n } from '../../i18n/useI18n'
 import type { Role } from '../../types/user'
+import { LiveStatus } from '../portal/LiveStatus'
 import { PortalHeader } from '../portal/PortalHeader'
 import { Footer } from './Footer'
 
@@ -68,7 +69,9 @@ export function PortalLayout({ role }: { role: Role }) {
   return (
     <RequireRole role={role}>
       <Shell role={role}>
-        <Outlet />
+        <LiveStatus>
+          <Outlet />
+        </LiveStatus>
       </Shell>
     </RequireRole>
   )

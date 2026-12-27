@@ -51,9 +51,9 @@ export function AdminListingPage() {
         description={t('admin.delete.body')}
         confirmLabel={t('dash.delete.confirm')}
         onCancel={() => setDeleting(false)}
-        onConfirm={() => {
-          deleteVendor(vendor.id)
-          navigate('/admin/listings', { replace: true })
+        onConfirm={async () => {
+          setDeleting(false)
+          if (await deleteVendor(vendor.id)) navigate('/admin/listings', { replace: true })
         }}
       />
     </div>

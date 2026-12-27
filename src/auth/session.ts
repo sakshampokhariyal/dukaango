@@ -1,19 +1,19 @@
 import { useSyncExternalStore } from 'react'
 import { createStore, readJSON, writeJSON } from '../repositories/localStore'
+import { signOutLive, useLiveAuth } from './liveAuth'
+import { isSupabaseConfigured } from '../lib/supabase'
 import type { AppUser, Role, Session } from '../types/user'
 
 /**
- * Demo session handling, kept apart from the data repositories so it can be
- * replaced by Supabase Auth (supabase.auth.signInWithOtp / getSession) without
- * touching pages.
+ * Who is signed in to each portal.
  *
- * Each portal keeps its own demo session, so one browser can have the student,
- * vendor and admin portals open side by side (handy for demos: change a price
- * as a vendor, watch it update for students).
+ * With Supabase configured, sessions come from liveAuth.ts: one real account per
+ * browser, whose role is read from `profiles`. Row Level Security is what protects
+ * the data; the checks here only decide which pages to show.
  *
- * NOTE: this is not security. Anyone can pick any demo account. In production,
- * Supabase Auth identifies the user and Row Level Security enforces who may
- * read or change which rows (e.g. a vendor only their own listing).
+ * Without it, this file keeps demo sessions in localStorage, one per portal, so
+ * one browser can have all three open side by side. Anyone can pick any demo
+ * account, so that mode is not security.
  */
 const SESSIONS_KEY = 'dukaango:sessions'
 
@@ -50,10 +50,7 @@ function write(next: Sessions) {
   store.refresh()
 }
 
-export function getSession(role: Role): Session | null {
-  return store.get()[role] ?? null
-}
-
+/** Demo mode only; live mode signs in through LiveSignIn. */
 export function signIn(user: AppUser): Session {
   const session: Session = {
     userId: user.id,
@@ -66,20 +63,31 @@ export function signIn(user: AppUser): Session {
   return session
 }
 
-/** Links a vendor session to the listing it just created. */
+/** Demo mode: links a vendor session to the listing it just created. Live shops carry their owner's id. */
 export function attachVendor(vendorId: string, name: string): void {
   const current = store.get().vendor
-  if (!current) return
+  if (isSupabaseConfigured || !current) return
   write({ ...store.get(), vendor: { ...current, vendorId, name } })
 }
 
 export function signOut(role: Role): void {
+  if (isSupabaseConfigured) {
+    void signOutLive()
+    return
+  }
   write({ ...store.get(), [role]: undefined })
 }
 
 export function useSession(role: Role): Session | null {
   const sessions = useSyncExternalStore(store.subscribe, store.get, () => ({}) as Sessions)
+  const live = useLiveAuth()
+  if (isSupabaseConfigured) return live.session?.role === role ? live.session : null
   return sessions[role] ?? null
+}
+
+/** False while the stored Supabase session is being checked after a page load. */
+export function useAuthReady(): boolean {
+  return useLiveAuth().ready
 }
 
 /** The portal the current page belongs to, from the URL. Used to label who made a change. */

@@ -1,16 +1,13 @@
 import { ArrowLeft, Eye, Hourglass } from 'lucide-react'
 import { Link, Navigate } from 'react-router'
-import { useSession } from '../../auth/session'
 import { VendorProfile } from '../../components/vendors/VendorProfile'
-import { useVendors } from '../../hooks/useVendors'
+import { useOwnVendor } from '../../hooks/useOwnVendor'
 import { useI18n } from '../../i18n/useI18n'
 
 /** "Student view" of the vendor's own listing. Preview mode shows nothing about other shops. */
 export function VendorPreviewPage() {
   const { t } = useI18n()
-  const session = useSession('vendor')
-  const { getVendor } = useVendors()
-  const vendor = session?.vendorId ? getVendor(session.vendorId) : undefined
+  const vendor = useOwnVendor()
   if (!vendor) return <Navigate to="/vendor/dashboard" replace />
   const live = (vendor.listingStatus ?? 'approved') === 'approved'
 

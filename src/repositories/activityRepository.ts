@@ -1,4 +1,5 @@
 import { SAMPLE_ACTIVITY } from '../data/sampleActivity'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { createId } from '../lib/vendorUtils'
 import type { ActivityEvent } from '../types/activity'
 import { createStore, readJSON, removeKey, writeJSON } from './localStore'
@@ -6,7 +7,8 @@ import { createStore, readJSON, removeKey, writeJSON } from './localStore'
 /**
  * Recent platform activity for the admin portal: real actions taken in this
  * browser (price changes, approvals, enquiries), plus a few labelled samples.
- * Supabase later: an `activity_log` table written by database triggers.
+ * Still per browser with Supabase connected (without the samples); a shared feed
+ * needs an `activity_log` table written by database triggers.
  */
 const ACTIVITY_KEY = 'dukaango:activity'
 const MAX_EVENTS = 100
@@ -23,7 +25,7 @@ function readLocal(): ActivityEvent[] {
 }
 
 function readAll(): ActivityEvent[] {
-  return [...readLocal(), ...SAMPLE_ACTIVITY].sort((a, b) => b.at.localeCompare(a.at))
+  return [...readLocal(), ...(isSupabaseConfigured ? [] : SAMPLE_ACTIVITY)].sort((a, b) => b.at.localeCompare(a.at))
 }
 
 export const activityStore = createStore(ACTIVITY_KEY, readAll)

@@ -3,12 +3,14 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { PORTAL_HOME, PORTAL_LOGIN, signIn } from '../auth/session'
 import { Shell } from '../components/layout/Layout'
+import { LiveSignIn } from '../components/portal/LiveSignIn'
 import { PORTAL_THEMES, ADMIN_BUTTON } from '../components/portal/portalTheme'
 import { buttonClasses } from '../components/ui/buttonStyles'
 import { DEMO_ADMINS, DEMO_STUDENTS, vendorOwnerAccount } from '../data/demoUsers'
 import { useVendors } from '../hooks/useVendors'
 import type { TranslationKey } from '../i18n/en'
 import { useI18n } from '../i18n/useI18n'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { createId } from '../lib/vendorUtils'
 import type { AppUser, Role } from '../types/user'
 import { ROLES } from '../types/user'
@@ -69,13 +71,12 @@ function AccountOption({
   )
 }
 
-export function PortalLoginPage({ role }: { role: Role }) {
+/** Demo mode: pick a fictional account, no password. */
+function DemoSignIn({ role, destination }: { role: Role; destination: string }) {
   const { t } = useI18n()
   const { vendors } = useVendors()
   const navigate = useNavigate()
-  const location = useLocation()
   const theme = PORTAL_THEMES[role]
-  const copy = COPY[role]
   const groupName = useId()
   const selectId = useId()
 
@@ -83,9 +84,6 @@ export function PortalLoginPage({ role }: { role: Role }) {
   const accounts: AppUser[] = role === 'student' ? DEMO_STUDENTS : role === 'admin' ? DEMO_ADMINS : vendorAccounts
   const [selectedId, setSelectedId] = useState<string>(() => accounts[0]?.id ?? '')
   const selected = accounts.find((a) => a.id === selectedId) ?? accounts[0]
-
-  const from = (location.state as { from?: string } | null)?.from
-  const destination = from?.startsWith(`/${role}/`) ? from : PORTAL_HOME[role]
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -101,6 +99,76 @@ export function PortalLoginPage({ role }: { role: Role }) {
 
   const submitClass =
     role === 'admin' ? `${ADMIN_BUTTON} h-12 px-6 text-base w-full` : buttonClasses(theme.button, 'lg', 'w-full')
+
+  return (
+    <>
+      <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-sand-100 px-3.5 py-3 text-sm text-ink-700">
+        <Info className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden />
+        {t('login.demoInfo')}
+      </div>
+
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
+        {role === 'vendor' ? (
+          <div>
+            <label htmlFor={selectId} className="field-label">
+              {t('login.vendor.business')}
+            </label>
+            <select
+              id={selectId}
+              value={selected?.id ?? ''}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="mt-1.5 h-12 w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-ink-900 focus-visible:outline-2 focus-visible:outline-accent-500"
+            >
+              {vendorAccounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+            {selected && <p className="mt-1.5 text-sm text-ink-500">{t('login.demoEmail', { email: selected.email })}</p>}
+          </div>
+        ) : (
+          <fieldset className="flex flex-col gap-2.5">
+            <legend className="sr-only">{t('login.account')}</legend>
+            {accounts.map((a) => (
+              <AccountOption
+                key={a.id}
+                name={groupName}
+                checked={selected?.id === a.id}
+                onChange={() => setSelectedId(a.id)}
+                title={a.name}
+                subtitle={a.email}
+              />
+            ))}
+          </fieldset>
+        )}
+        <button type="submit" className={submitClass} disabled={!selected}>
+          {t('login.continue', { portal: t(theme.nameKey) })}
+          <ArrowRight className="size-4" aria-hidden />
+        </button>
+      </form>
+
+      {role === 'vendor' && (
+        <div className="mt-6 border-t border-sand-200 pt-6">
+          <p className="font-semibold">{t('login.vendor.newTitle')}</p>
+          <p className="mt-1 text-sm text-ink-500">{t('login.vendor.newBody')}</p>
+          <button type="button" onClick={registerNewBusiness} className={buttonClasses('secondary', 'md', 'mt-3')}>
+            <Mic className="size-4" aria-hidden />
+            {t('login.vendor.newCta')}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+export function PortalLoginPage({ role }: { role: Role }) {
+  const { t } = useI18n()
+  const location = useLocation()
+  const theme = PORTAL_THEMES[role]
+  const copy = COPY[role]
+  const from = (location.state as { from?: string } | null)?.from
+  const destination = from?.startsWith(`/${role}/`) ? from : PORTAL_HOME[role]
 
   return (
     <Shell role={role} minimal>
@@ -128,62 +196,10 @@ export function PortalLoginPage({ role }: { role: Role }) {
           </h2>
           <p className="mt-1 text-ink-500">{t(`login.${role}.pick` as TranslationKey)}</p>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-sand-100 px-3.5 py-3 text-sm text-ink-700">
-            <Info className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden />
-            {t('login.demoInfo')}
-          </div>
-
-
-          <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-            {role === 'vendor' ? (
-              <div>
-                <label htmlFor={selectId} className="field-label">
-                  {t('login.vendor.business')}
-                </label>
-                <select
-                  id={selectId}
-                  value={selected?.id ?? ''}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                  className="mt-1.5 h-12 w-full rounded-xl border border-sand-300 bg-white px-3 text-[15px] text-ink-900 focus-visible:outline-2 focus-visible:outline-accent-500"
-                >
-                  {vendorAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-                {selected && <p className="mt-1.5 text-sm text-ink-500">{t('login.demoEmail', { email: selected.email })}</p>}
-              </div>
-            ) : (
-              <fieldset className="flex flex-col gap-2.5">
-                <legend className="sr-only">{t('login.account')}</legend>
-                {accounts.map((a) => (
-                  <AccountOption
-                    key={a.id}
-                    name={groupName}
-                    checked={selected?.id === a.id}
-                    onChange={() => setSelectedId(a.id)}
-                    title={a.name}
-                    subtitle={a.email}
-                  />
-                ))}
-              </fieldset>
-            )}
-            <button type="submit" className={submitClass} disabled={!selected}>
-              {t('login.continue', { portal: t(theme.nameKey) })}
-              <ArrowRight className="size-4" aria-hidden />
-            </button>
-          </form>
-
-          {role === 'vendor' && (
-            <div className="mt-6 border-t border-sand-200 pt-6">
-              <p className="font-semibold">{t('login.vendor.newTitle')}</p>
-              <p className="mt-1 text-sm text-ink-500">{t('login.vendor.newBody')}</p>
-              <button type="button" onClick={registerNewBusiness} className={buttonClasses('secondary', 'md', 'mt-3')}>
-                <Mic className="size-4" aria-hidden />
-                {t('login.vendor.newCta')}
-              </button>
-            </div>
+          {isSupabaseConfigured ? (
+            <LiveSignIn key={role} role={role} destination={destination} />
+          ) : (
+            <DemoSignIn key={role} role={role} destination={destination} />
           )}
 
           <nav aria-label={t('login.otherPortals')} className="mt-8 border-t border-sand-200 pt-5 text-sm text-ink-500">

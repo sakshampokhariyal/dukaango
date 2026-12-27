@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { settingsStore } from '../repositories/settingsRepository'
 import type { CategoryId, Vendor } from '../types/vendor'
 import { useVendors } from './useVendors'
@@ -8,8 +9,12 @@ export function isPublicListing(vendor: Vendor, hiddenCategories: CategoryId[]):
   return (vendor.listingStatus ?? 'approved') === 'approved' && !hiddenCategories.includes(vendor.category)
 }
 
+const NONE_HIDDEN: CategoryId[] = []
+
+/** Demo mode only: hidden categories are a setting in this browser, so they can't apply to the live site. */
 export function useHiddenCategories(): CategoryId[] {
-  return useSyncExternalStore(settingsStore.subscribe, settingsStore.get).hiddenCategories
+  const { hiddenCategories } = useSyncExternalStore(settingsStore.subscribe, settingsStore.get)
+  return isSupabaseConfigured ? NONE_HIDDEN : hiddenCategories
 }
 
 /**

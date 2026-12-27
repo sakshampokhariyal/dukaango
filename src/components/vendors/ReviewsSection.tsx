@@ -2,6 +2,7 @@ import { Camera, CircleAlert, ImagePlus, MessageSquareText, Star, X } from 'luci
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useVendors } from '../../hooks/useVendors'
 import { getLocale } from '../../i18n/store'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { useI18n } from '../../i18n/useI18n'
 import { compressImage, getRatingSummary, sortedReviews } from '../../lib/reviews'
 import { createId } from '../../lib/vendorUtils'
@@ -250,7 +251,8 @@ export function ReviewsSection({ vendor, preview = false }: { vendor: Vendor; pr
             <p className="mt-1 text-sm text-ink-500">{t('rev.none')}</p>
           )}
         </div>
-        {!preview && !writing && (
+        {/* Reviews have no table in Supabase yet, so writing one is demo-only. */}
+        {!preview && !writing && !isSupabaseConfigured && (
           <button
             type="button"
             onClick={() => {
