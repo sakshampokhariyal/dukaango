@@ -32,6 +32,7 @@ export function LiveSignIn({ role, destination }: { role: Role; destination: str
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<AuthProblem | null>(null)
   const [checkEmail, setCheckEmail] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const id = useId()
   const signingUp = mode === 'sign-up' && role !== 'admin'
 
@@ -39,6 +40,7 @@ export function LiveSignIn({ role, destination }: { role: Role; destination: str
     e.preventDefault()
     if (busy) return
     setBusy(true)
+    setSubmitted(true)
     setProblem(null)
     const result =
       mode === 'sign-up' && role !== 'admin'
@@ -51,6 +53,8 @@ export function LiveSignIn({ role, destination }: { role: Role; destination: str
 
   if (!ready) return <p className="mt-6 text-ink-500" role="status">{t('live.loading')}</p>
   if (session?.role === role) return <Navigate to={destination} replace />
+  // Any account can sign in on any portal's form, and goes to the portal its profile allows.
+  if (session && submitted) return <Navigate to={PORTAL_HOME[session.role]} replace />
 
   const submitClass =
     role === 'admin' ? `${ADMIN_BUTTON} h-12 px-6 text-base w-full` : buttonClasses(theme.button, 'lg', 'w-full')

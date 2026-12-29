@@ -110,7 +110,7 @@ The app has two modes, chosen by environment variables:
    Vercel under **Settings → Environment Variables**. Redeploy afterwards: Vite reads them at build time.
 3. Under **Authentication → URL Configuration**, set the Site URL to the deployed address and add
    `http://localhost:5173/**` to the redirect URLs, so confirmation e-mails link to the right place.
-4. Create the admin under **Authentication → Users**, then run the `update public.profiles` statement at the
+4. Create the admin under **Authentication → Users**, then run the promotion statement at the
    end of `schema.sql`. There is no admin sign-up.
 
 Never put a secret (`sb_secret_…`) or service-role key in this project. Everything in a `VITE_` variable is

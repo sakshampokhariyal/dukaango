@@ -134,6 +134,33 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ---------------------------------------------------------------------------
+-- Nobody can give themselves a role
+-- ---------------------------------------------------------------------------
+
+-- The grants below already keep API users away from this column. This holds even
+-- if a wider grant or policy is added later by mistake.
+create or replace function public.guard_profile_role()
+returns trigger
+language plpgsql set search_path = ''
+as $$
+begin
+  -- The SQL editor and the sign-up trigger run as trusted server-side roles.
+  if current_user not in ('anon', 'authenticated') then
+    return new;
+  end if;
+  if tg_op = 'INSERT' or new.role is distinct from old.role then
+    raise exception 'Roles can only be changed by the project owner' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_profile_role on public.profiles;
+create trigger guard_profile_role
+  before insert or update on public.profiles
+  for each row execute function public.guard_profile_role();
+
+-- ---------------------------------------------------------------------------
 -- What a vendor may not change on their own shop
 -- ---------------------------------------------------------------------------
 
@@ -287,8 +314,14 @@ create policy "Students record their own orders" on public.quick_orders
 -- ---------------------------------------------------------------------------
 -- Making someone an admin
 -- ---------------------------------------------------------------------------
--- There is no admin sign-up. Create the user under Authentication → Users, then
--- run this here with their e-mail:
+-- There is no admin sign-up, and this file never promotes anyone by itself.
+-- 1. Create the user yourself under Authentication → Users → Add user, so nobody
+--    else can register the address first.
+-- 2. Run the statement below once in the SQL Editor, without the leading dashes.
+--    It must return one row. No row means there is no confirmed user with that e-mail.
 --
---   update public.profiles set role = 'admin'
---   where id = (select id from auth.users where email = 'you@example.com');
+-- insert into public.profiles (id, role)
+-- select id, 'admin' from auth.users
+-- where email = 'saksham_pokhariyal@outlook.com' and email_confirmed_at is not null
+-- on conflict (id) do update set role = 'admin'
+-- returning id, role;
